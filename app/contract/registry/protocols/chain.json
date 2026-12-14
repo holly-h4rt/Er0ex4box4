@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "scheme": "chain",
+  "kind": "outbound",
+  "singbox_type": "chain",
+  "note": "Цепочка узлов форка (option/chain_lx.go, SPEC 075). Не имеет ни ServerOptions, ни TLS: адрес и шифрование берутся у хопов. Цепочка — МАРШРУТ, а не Направление (память chain-is-a-source). Файл заведён в W1 SPEC 131 только ради секции body; секции uri/policy у схемы нет — тело рождается в форме, а не из ссылки. Контракт 1.1.184 (SPEC 165 форка): ядро ставит узлам позиций >= 1 detour на внутренний хоп «<цепочка>#<i>» (тип chain-hop) вместо копий-звеньев; idle_timeout, strip_evasion, strip сняты из тела (ядро отвергает их загрузкой, фильтры — в lx.detour.strip конфига), __dialer снят: полей дозвона у ChainOutboundOptions ядра нет.",
+  "body": {
+    "core": "1.14.3-lx.17",
+    "order": [
+      "outbounds",
+      "rewrite",
+      "interrupt_exist_connections"
+    ],
+    "fields": {
+      "outbounds": {
+        "type": "string_array",
+        "required": true,
+        "desc_en": "Ordered tags of the hops, client first.",
+        "desc_ru": "Теги узлов цепочки по порядку, первый — от клиента.",
+        "impl": "json-тег без omitempty; reference:outbound. Элемент [0] — первый хоп от клиента; его способность проксировать вложенный TCP и решает, работает ли цепочка (память chain-first-hop-server-capability). Коды chain_hop_missing, chain_invalid, chain_nested_position."
+      },
+      "rewrite": {
+        "type": "object",
+        "desc_en": "JSON merge patch applied to inner hop options.",
+        "desc_ru": "JSON merge-patch поверх опций внутренних хопов.",
+        "impl": "RFC 7396; применяется к перехваченным узлам (позиции >= 1) до выравнивания MTU (SPEC 165 форка)."
+      },
+      "interrupt_exist_connections": {
+        "type": "bool",
+        "default": false,
+        "desc_en": "Drop existing connections when the chain changes.",
+        "desc_ru": "Рвать существующие соединения при смене цепочки.",
+        "impl": "SPEC 075 форка, sing-box-lx option/chain_lx.go."
+      }
+    },
+    "lx_only": true,
+    "min_core": "1.14.0-lx.27",
+    "build_tag": "with_lx_chain"
+  }
+}

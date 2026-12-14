@@ -1,0 +1,6 @@
+# Тот же mux, но concurrency: -1. До 1.1.169 значение снимало блок multiplex
+# через sets; теперь multiplex не пишется никогда (D-146), и concurrency —
+# просто объявленное чтение. enabled истинный, поэтому код xray_mux_unsupported
+# есть: у Xray -1 выключает только TCP-подпотоки, XUDP через Mux.Cool остаётся,
+# то есть mux элемент всё-таки просил.
+[{"remarks":"mux-off","outbounds":[{"tag":"proxy","protocol":"vless","settings":{"vnext":[{"address":"a.example","port":443,"users":[{"id":"11111111-2222-3333-4444-555555555555","encryption":"none"}]}]},"streamSettings":{"network":"tcp","security":"none"},"mux":{"enabled":true,"concurrency":-1}}]}]

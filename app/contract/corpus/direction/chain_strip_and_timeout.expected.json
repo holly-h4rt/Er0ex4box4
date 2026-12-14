@@ -1,0 +1,13 @@
+{
+  "groups": [
+    {
+      "interrupt_exist_connections": true,
+      "outbounds": [
+        "🇩🇪 Frankfurt",
+        "🇳🇱 Amsterdam"
+      ],
+      "tag": "tuned-chain",
+      "type": "chain"
+    }
+  ]
+}
