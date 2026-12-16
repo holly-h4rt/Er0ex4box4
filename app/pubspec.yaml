@@ -24,24 +24,24 @@ dependencies:
   flutter_localizations: # §285 — Global*Localizations (Flutter chrome строки)
     sdk: flutter
   intl: any # §279 — версию пинит flutter_localizations
-  cupertino_icons: ^1.0.8
-  http: ^1.2.2
-  cryptography: ^2.7.0 # §025 — X25519 keygen; §130 — ECDSA P-256 keygen для MASQUE-WARP
-  asn1lib: ^1.5.0 # §130 — SEC1/PKIX DER-сериализация ECDSA-ключей (контракт с ядром MASQUE)
+  cupertino_icons: ^2.0.0
+  http: ^1.7.0
+  cryptography: ^2.9.0 # §025 — X25519 keygen; §130 — ECDSA P-256 keygen для MASQUE-WARP
+  asn1lib: ^1.6.9 # §130 — SEC1/PKIX DER-сериализация ECDSA-ключей (контракт с ядром MASQUE)
   json5: ^0.8.2
-  file_picker: ^12.3.0
-  path_provider: ^2.1.5
-  shared_preferences: ^2.3.4
-  share_plus: ^13.3.0
-  device_info_plus: ^13.2.0
-  package_info_plus: ^10.2.1
-  connectivity_plus: ^7.3.1
-  collection: ^1.18.0
-  characters: ^1.4.0 # §647 — графемные кластеры названия подписки (префикс тегов из эмодзи)
-  crypto: ^3.0.3 # §283 — sha256 для identity-хеша ноды подписки
+  file_picker: ^13.6.3
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
+  share_plus: ^13.3.1
+  device_info_plus: ^13.3.0
+  package_info_plus: ^10.2.2
+  connectivity_plus: ^7.3.2
+  collection: ^1.19.1
+  characters: ^1.4.1 # §647 — графемные кластеры названия подписки (префикс тегов из эмодзи)
+  crypto: ^3.0.8 # §283 — sha256 для identity-хеша ноды подписки
   pointycastle: ^4.0.0 # §130 — ECDSA P-256 keygen (pure-Dart, работает на Android; cryptography P-256 keygen не реализует)
-  flutter_zxing: ^3.0.1 # §382 — QR-сканер (ZXing-C++ через FFI; §380 FOSS); §432 — zxing-cpp 3.1.1
-  camera: ^0.12.0 # §382 — типы CameraController/CameraException в исходе сканера
+  flutter_zxing: ^4.2.0 # §382 — QR-сканер (ZXing-C++ через FFI; §380 FOSS); §432 — zxing-cpp 3.1.1
+  camera: ^0.12.2 # §382 — типы CameraController/CameraException в исходе сканера
 
 dev_dependencies:
   flutter_test:
