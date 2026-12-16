@@ -46,11 +46,8 @@ class ProjectLinks {
   static String releaseTag(String tag) =>
       'https://github.com/Leadaxe/LxBox/releases/tag/$tag';
 
-  /// §390 — страница приложения в F-Droid. Куда вести за обновлением, решает
-  /// канал установки (`InstallSource.updateUrl`): APK с GitHub не встанет
-  /// поверх F-Droid-сборки, подписи разные.
-  static const fdroidPage =
-      'https://f-droid.org/packages/${PlatformChannels.packageName}/';
+  static const playPage = 'market://details?id=com.leadaxe.lxbox';
+  static const playPageWeb = 'https://play.google.com/store/apps/details?id=com.leadaxe.lxbox';
 
   /// Плейсхолдеры remote-контента. Значения резолвятся В МОМЕНТ показа:
   /// `@guideLink` зависит от текущей локали, `@appVersion` — от версии APK.

@@ -653,7 +653,7 @@ class MainActivity : FlutterActivity() {
         pkg != null && pkg.contains("frameworkpackagestubs")
 
     /// §390 — package name того, кто установил приложение
-    /// (`com.android.vending` для Play, `org.fdroid.fdroid` для F-Droid,
+    /// (`com.android.vending` для Play,
     /// null/менеджер файлов/`com.android.shell` для sideload'а).
     ///
     /// Возвращаем СЫРОЕ значение: маппинг в канал живёт на Dart-стороне одним

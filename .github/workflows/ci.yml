@@ -179,8 +179,7 @@ jobs:
       # автоматика: чинить надо `git checkout HEAD -- app/pubspec.yaml` до
       # коммита merge-back'а.
       #
-      # Только develop: на main и на теге версия обязана быть реальной (её
-      # читает F-Droid checkupdates с коммита тега).
+      # Только develop: на main и на теге версия обязана быть реальной.
       - name: Pubspec version is a placeholder (develop only)
         if: ${{ github.ref == 'refs/heads/develop' || github.base_ref == 'develop' }}
         run: |
@@ -234,8 +233,8 @@ jobs:
         run: dart run tool/arch/boundary_check.dart --strict
 
       # §436 — описание выпуска для Google Play берётся из тех же
-      # fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt, что
-      # читает F-Droid. Play режет описание на 500 символах и отвергает
+      # fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt.
+      # Play режет описание на 500 символах и отвергает
       # загрузку целиком. Ловим на push, а не на теге: тег неподвижен, чинить
       # файл после него уже некуда. Считаем символы, не байты (кириллица).
       - name: Fastlane changelogs ≤ 500 chars
@@ -400,8 +399,7 @@ jobs:
       - name: Inject release version from tag
         # §379 — versionCode считается ИЗ ВЕРСИИ (scripts/version-code.sh),
         # а не из `rev-list --count`. Число коммитов не функция от тега, поэтому
-        # версию нельзя было прочитать из исходников — это блокировало
-        # автообновление в F-Droid (UpdateCheckMode: None).
+        # версию нельзя было прочитать из исходников.
         #
         # Здесь пишем в pubspec версию `X.Y.Z` и БАЗУ кода (ABI=0). Финальную
         # цифру ABI подставляет шаг сборки: по прогону на таргет, каждый со
@@ -505,15 +503,8 @@ jobs:
             CODE=$(../scripts/version-code.sh "$CODE_VERSION" "$VARIANT")
             echo "::group::Build $VARIANT (versionCode=$CODE)"
             # §390 — БЕЗ `--dart-define=LXBOX_DISTRIBUTION`, намеренно.
-            # F-Droid собирает APK из этих же исходников и сверяет байты со
-            # своей сборкой (`binary:` в рецепте) — это даёт reproducible
-            # builds и подпись НАШИМ ключом вместо F-Droid'овского. Любой
-            # define попадает в скомпилированный Dart и ломает сверку.
-            # Поэтому канал у APK определяется рантаймом по установщику:
-            # GitHub-установка (файловый менеджер/браузер/adb) → github,
-            # установка из клиента F-Droid → fdroid. Обе ветки верны.
-            # Define остаётся только у AAB — Play раздаёт свой артефакт, с
-            # ним `binary:` не сверяется.
+            # Любой define попадает в скомпилированный Dart.
+            # Define остаётся только у AAB — Play раздаёт свой артефакт.
             if [ -n "$ABI_FILTER" ]; then
               LXBOX_ABI_FILTER="$ABI_FILTER" \
                 flutter build apk --release \

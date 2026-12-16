@@ -1279,8 +1279,8 @@ class SettingsStorage {
 
   /// §395 — дефолт `false`: до ответа на first-run-промпт
   /// (`maybeShowUpdateCheckPrompt`) приложение в сеть за релизами не ходит.
-  /// Фоновый запрос без явного согласия — anti-feature `Tracking` по правилам
-  /// F-Droid, а установка могла прийти из любого клиента каталога.
+  /// Фоновый запрос без явного согласия может засчитываться как
+  /// anti-feature `Tracking`.
   static Future<bool> getAutoCheckUpdates() async =>
       (await getVar('auto_check_updates', 'false')) != 'false';
 

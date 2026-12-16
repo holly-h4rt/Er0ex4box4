@@ -31,7 +31,6 @@ How deep you go into the settings is up to you. No ads, no telemetry, no L×Box 
 English and Russian UI.
 
 <p align="center">
-  <a href="https://f-droid.org/en/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get L×Box on F-Droid" height="80"></a>
   <a href="https://github.com/Leadaxe/LxBox/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="Download L×Box APK from GitHub" height="80"></a>
 </p>
 
@@ -91,8 +90,7 @@ projects whose work its own sing-box fork includes (as of November 2026).
 generates the WireGuard or MASQUE keys on the device. The private key never leaves the
 phone. WARP+ license keys are supported.
 
-**Where can I download it?** [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest),
-[F-Droid](https://f-droid.org/en/packages/com.leadaxe.lxbox/).
+**Where can I download it?** [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest).
 
 ---
 

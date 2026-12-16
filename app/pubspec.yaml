@@ -86,7 +86,7 @@ flutter_launcher_icons:
   image_path: assets/icons/app_icon.png
   android: true
   # Адаптивная иконка (Android 8+): без неё система сама подставляет белую
-  # подложку под legacy-PNG — это и была белая рамка в лаунчере и в F-Droid.
+  # подложку под legacy-PNG — это и была белая рамка в лаунчере.
   adaptive_icon_background: assets/icons/ic_launcher_background.png
   adaptive_icon_foreground: assets/icons/ic_launcher_foreground.png
   # Графика уже вписана в безопасную зону самого файла (60% холста),

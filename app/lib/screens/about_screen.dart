@@ -342,7 +342,7 @@ class _SourcesCard extends StatelessWidget {
 
   static IconData _icon(InstallSource source) => switch (source) {
         InstallSource.github => Icons.download_outlined,
-        InstallSource.fdroid => Icons.storefront_outlined,
+        InstallSource.play => Icons.storefront_outlined,
       };
 
   @override
@@ -497,7 +497,7 @@ class _UpdateBlockState extends State<_UpdateBlock> {
                     alignment: Alignment.centerRight,
                     child: Builder(builder: (context) {
                       // §390 — ведём в СВОЙ канал: APK с GitHub не встанет
-                      // поверх Play/F-Droid-сборки (разные подписи).
+                      // поверх Play-сборки (разные подписи).
                       final source = InstallSourceResolver.current;
                       return TextButton.icon(
                         onPressed: () => ul.UrlLauncher.open(
