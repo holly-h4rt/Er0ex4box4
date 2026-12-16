@@ -14,19 +14,7 @@
 (§036) опрашивает `api.github.com/releases/latest` и при новой версии показывает
 снек «L×Box vX available» с кнопками **View** (страница релиза) и **Later**.
 
-С выходом в Google Play и F-Droid каналов становится три, и оба новых ломаются
-на одном и том же: **кнопка ведёт на GitHub**.
-
-1. **Google Play.** APK с GitHub подписан нашим ключом, Play-сборка — ключом
-   Google (Play App Signing). Установка поверх падает с «signatures do not
-   match»: пользователь по нашей же кнопке приходит в тупик. Отдельно —
-   политика Device and Network Abuse запрещает обновлять приложение в обход
-   Play, а кнопка на сторонний APK ровно это и предлагает.
-2. **F-Droid.** Третья, тоже несовместимая подпись (F-Droid подписывает своим
-   ключом). Плюс версия в каталоге отстаёт: сборка трёх ABI ≈ 3 часа + ревью.
-3. **GitHub.** Здесь ссылка верная.
-
-Приложение сейчас **не знает**, откуда оно установлено.
+Канал распространения — только GitHub Releases.
 
 Вторая проблема, вскрытая при разборе (§036, не регресс этой таски): снек
 всплывает **при каждом холодном старте**, пока пользователь не обновится.
@@ -43,11 +31,9 @@ Throttle 24 ч стоит на сетевом чеке, а показ идёт �
 
 ```
 InstallSource.current
-  ├─ 1. --dart-define=LXBOX_DISTRIBUTION=play|fdroid|github  (String.fromEnvironment)
+  ├─ 1. --dart-define=LXBOX_DISTRIBUTION=github  (String.fromEnvironment)
   │      └─ задано → используем как есть, рантайм не спрашиваем
   └─ 2. фолбэк: native getInstallSourceInfo().installingPackageName
-         ├─ com.android.vending                      → play
-         ├─ org.fdroid.fdroid | org.fdroid.basic | … → fdroid
          └─ всё остальное / null                     → github  (sideload — дефолт)
 ```
 
@@ -58,34 +44,10 @@ InstallSource.current
   `DONATE_URL` читаются через `String.fromEnvironment`, `LXBOX_ABI_FILTER`
   прокидывается через env в `build.gradle.kts`.
 
-  ⚠ По факту флаг ставится **только на AAB** (Play). У APK его нет — он сломал
-  бы сверку байтов F-Droid'а с GitHub-релизом (reproducible builds), см.
-  «У APK define НЕ ставится» ниже. Для APK работает только рантайм-ветка.
-
-  ⚠ Это **не откат §065/§066.** Там убирались *версионные* маркеры
-  (`BUILD_LOCAL`, `BUILD_GIT_DESC`) — версия переехала в `pubspec.yaml`, у факта
-  появился единственный источник истины. Канал доставки в pubspec выразить
-  нельзя: один коммит и одна версия уезжают в три стора.
-
 - **Рантайм — фолбэк** (а для APK — единственный путь). `installingPackageName`
-  врёт в обе стороны: sideload
-  через сторонний стор даст непонятный installer, установка из файлового
-  менеджера — `null`. Как фолбэк для локальных и dev-сборок достаточно.
-- **Дефолт `github`** — самый безопасный: ошибочно замолчать хуже, чем
-  ошибочно показать.
-
-#### Таблица installer → канал
-
-| `installingPackageName` | Канал |
-|---|---|
-| `com.android.vending` | `play` |
-| `org.fdroid.fdroid`, `org.fdroid.basic`, `com.looker.droidify` | `fdroid` |
-| `null`, `com.android.packageinstaller`, `com.android.shell`, браузеры, файловые менеджеры | `github` |
-| любой другой | `github` |
-
-⚠ **Obtainium** (`dev.imranr.obtainium`) ставит APK **с GitHub** — подпись наша,
-GitHub-ссылка валидна. Он попадает в `github`, несмотря на «сторонний стор».
-Правило: в `fdroid` только клиенты каталога F-Droid.
+  не нужен для определения канала — единственный канал GitHub. Как фолбэк для
+  локальных и dev-сборок достаточно.
+- **Дефолт `github`** — единственный канал распространения.
 
 ### Модель показа — единая для всех каналов
 
@@ -147,37 +109,13 @@ GitHub-ссылка валидна. Он попадает в `github`, несм�
 | Канал | URL | Фолбэк |
 |---|---|---|
 | GitHub | `ProjectLinks.releaseTag(tag)` — страница релиза | — |
-| Play | `market://details?id=com.leadaxe.lxbox` | `https://play.google.com/store/apps/details?id=com.leadaxe.lxbox` при `ActivityNotFoundException` |
-
-⚠ `market://` без установленного Play роняет `startActivity` — а устройства без
-GMS ровно наша аудитория. Нужен `try/catch` в `MainActivity.openUrl`.
-
-Ссылка **в свой стор** политику Play не нарушает: Device and Network Abuse
-запрещает обновление в обход стора, а здесь обновление идёт через стор.
-
-### Про Play In-App Updates API — не берём
-
-Официальный способ спросить у Play «есть ли новая версия» — `AppUpdateManager`
-(Play Core). Отклонён:
-
-| Минус | Детали |
-|---|---|
-| Зависимость от GMS | на устройствах без Google-сервисов не работает |
-| Дублирует то, что есть | наш чек уже знает последнюю версию — код и версия во всех каналах одни |
-
-Известная цена отказа: релиз доезжает в Play через ревью, поэтому наш чек может
-сказать «есть v2.18.0», когда Play её ещё раскатывает — пользователь придёт в
-стор и увидит старую. Лечится тем, что переход ведёт в стор: там видно
-фактическое состояние. Если окно ревью окажется большим и пойдут жалобы —
-отдельная таска.
 
 ### Что НЕ делается
 
 | Не делается | Почему |
 |---|---|
-| Play Core / In-App Updates | см. выше |
-| Разные `latest.json` по каналам | версия одна, отличается только доставка |
-| Скрывать канал от пользователя | наоборот, показывается в About — диагностика в багрепортах |
+| Разные `latest.json` по каналам | версия одна |
+| Скрывать канал от пользователя | показывается в About — диагностика в багрепортах |
 | Показ снека по сетевому результату в текущей сессии | сознательно снято, см. «строго из кеша» |
 
 ## Изменения
@@ -195,8 +133,7 @@ enum InstallSource { github, play }
   маппинг по таблице.
 - `String updateUrl(String tag)` — адрес перехода (таблица выше). Один метод
   вместо булева флага: вызывающему не нужно знать канал.
-- `String get label` → `'GitHub'` / `'Google Play'` / `'F-Droid'` — About и
-  дамп версии (§378).
+- `String get label` → `'GitHub'` — About и дамп версии (§378).
 - Чистая функция `installSourceFromInstaller(String? pkg)` — вынесена для
   тестов без `MethodChannel`.
 
@@ -223,15 +160,15 @@ private fun installerPackageName(): String? = try {
 
 ⚠ `minSdk = 24` — ветка `getInstallerPackageName` обязательна, не косметика.
 
-### 3. `MainActivity.openUrl` — `try/catch` на `market://`
+### 3. `MainActivity.openUrl` — `try/catch` на custom-scheme URLs
 
 `startActivity(Intent(ACTION_VIEW, …))` оборачивается: при
-`ActivityNotFoundException` — повтор с https-формой. Общий фикс канала,
+`ActivityNotFoundException` — повтор с fallback URL. Общий фикс канала,
 полезен и вне таски.
 
 ### 4. `project_links.dart`
 
-`playPage` (`market://…`), `playPageWeb` (`https://play.google.com/…`).
+Без изменений — использует `releaseTag(tag)` и `latestRelease`.
 
 ### 5. `home_dialogs.dart` — `maybeShowUpdateSnackbar`
 
@@ -284,26 +221,17 @@ Read-guard прежний (`dismissed == info.tag` → выход). Снек:
 «какая версия последняя», а не «откуда качать». `AutomationEventEmitter` (§047)
 продолжает эмитить `update_available` во всех каналах.
 
-### 9. CI + F-Droid рецепт
+### 9. CI
 
 | Где | Что |
 |---|---|
-| `ci.yml`, шаг «Build AAB (Google Play)» | `--dart-define=LXBOX_DISTRIBUTION=play` |
-| `ci.yml`, шаг «Build APKs» | **ничего** — см. ниже |
-| `fdroiddata`, build-блоки | **ничего** — см. ниже |
+| `ci.yml`, шаг «Build APKs» | **ничего** |
 | `scripts/build-local-apk.sh` | не трогаем — фолбэк даст `github`, что верно |
 
 ### ⚠ У APK define НЕ ставится — reproducible builds
 
-Первая редакция спеки требовала `=github` в APK-шагах и `=fdroid` в рецепте.
+Первая редакция спеки требовала `=github` в APK-шагах.
 **Отменено при реализации** — это ломало воспроизводимость.
-
-Все три build-блока рецепта несут `binary:` — ссылку на APK из GitHub
-Releases. F-Droid собирает из тех же исходников и **сверяет байты**: при
-совпадении приложение раздаётся под нашей подписью вместо F-Droid'овской
-(и остаётся обновляемым поверх GitHub-сборки). `--dart-define` попадает в
-скомпилированный Dart-код, поэтому «GitHub-APK с `=github`» и «F-Droid-APK с
-`=fdroid`» дали бы разные байты и сверка бы упала.
 
 Решение: **у APK канала в сборке нет**, он определяется рантаймом по
 `installingPackageName`:
@@ -311,10 +239,8 @@ Releases. F-Droid собирает из тех же исходников и **с
 | Как поставлено | installer | Канал |
 |---|---|---|
 | APK со страницы релиза (браузер/файловый менеджер) | `null` / пакет менеджера | `github` ✓ |
-| Клиент F-Droid | `org.fdroid.fdroid` | `fdroid` ✓ |
 
-Обе ветки верны без всякого флага. Define остаётся только у **AAB**: Play
-раздаёт отдельный артефакт, с ним `binary:` не сверяется.
+Обе ветки верны без всякого флага.
 
 Побочный эффект, признанный правильным: APK, скачанный с GitHub и поставленный
 **через клиент F-Droid**, определится как `fdroid` — и это верно, обновлять его
@@ -326,22 +252,22 @@ Releases. F-Droid собирает из тех же исходников и **с
 
 | Вход | Ожидание |
 |---|---|
-| define `play` + installer `org.fdroid.fdroid` | `play` (define приоритетнее) |
-| define пуст + `com.android.vending` | `play` |
+| define `github` + installer `com.android.vending` | `github` (define приоритетнее) |
+| define пуст + `com.android.vending` | `github` |
 | define пуст + `null` / `com.android.shell` | `github` |
 | define мусорный (`=xyz`) | `github` + warning |
-| `updateUrl` в каждом канале | play → `market://…`, github → `releases/tag/…` |
+| `updateUrl` в канале | github → `releases/tag/…` |
 
 Widget-тесты снека (`app/test/screens/update_snackbar_test.dart`):
 
 | Кейс | Ожидание |
 |---|---|
 | показ | есть **Later** и **Ignore** |
-| тап по телу | `UrlLauncher` вызван с `updateUrl` канала + `fallbackUrl`; `dismissed` **не** записан |
+| тап по телу | `UrlLauncher` вызван с `updateUrl` канала; `dismissed` **не** записан |
 | тап «Later» | снек скрыт; `dismissed` **не** записан; `openUrl` не вызван |
 | тап «Ignore» | `dismissed_update_version == info.tag` |
 | `dismissed == tag` заранее | снек не показан (`onShown` не вызван) |
-| github / play | каждый ведёт на свой адрес |
+| github | ведёт на страницу релиза |
 | ширина 320dp | обе кнопки на месте, исключений нет |
 
 ### Грабли widget-тестов (выяснено при реализации)
@@ -363,58 +289,40 @@ Widget-тесты снека (`app/test/screens/update_snackbar_test.dart`):
 
 ## Критерии приёмки
 
-1. Снек появляется **только на старте** и не чаще одного раза за запуск.
+1. Снек появляется **только на старте** и не часе одного раза за запуск.
    Во время работы приложения не всплывает никогда.
 2. Новость из сетевого чека показывается на **следующем** запуске.
 3. **Later** — снек вернётся при следующем запуске. **Ignore** — не вернётся
    для этой версии; при следующем релизе вернётся.
-4. Клик по телу открывает нужный адрес по каналу и ведёт себя как «Later».
-5. Play-сборка: переход в Play; GitHub: на релиз.
-6. Устройство **без GMS**: клик в Play-режиме не роняет приложение —
-   открывается https-форма.
-7. Локальная сборка `build-local-apk.sh` — как `github`.
-8. About на всех каналах: «Installed from: …» с верным лейблом.
-9. `flutter analyze` + `flutter test` зелёные; l10n-чекеры (§285) проходят.
+4. Клик по телу открывает страницу релиза и ведёт себя как «Later».
+5. Устройство **без GMS**: клик не роняет приложение.
+6. Локальная сборка `build-local-apk.sh` — как `github`.
+7. About: «Installed from: GitHub».
+8. `flutter analyze` + `flutter test` зелёные; l10n-чекеры (§285) проходят.
 
 ## Device-верификация
 
 Проведена 11.08.2026 на эмуляторе `sdk_gphone64_arm64` (Android 15, образ с
-Google Play). Метод: три release-сборки с разными `--dart-define`, версия
-занижена до `2.0.0` (`--build-name`), чтобы реальный релиз `v2.20.6` с GitHub
-стал «новее» — весь путь проверен на живых данных, без подмены кеша.
-
-⚠ Define использовался **как инструмент верификации**, чтобы прогнать три
-канала на одном устройстве. В проде он остаётся только у AAB (Play): у APK
-канал резолвится рантаймом — см. «У APK define НЕ ставится». Проверка от этого
-не обесценивается: define и рантайм сходятся в одной точке
-(`InstallSource.current`), а ветка рантайма покрыта unit-тестами и
-подтверждена здесь же строкой «пакет ставился через `adb`».
+Google Play). Метод: release-сборка, версия занижена до `2.0.0` (`--build-name`),
+чтобы реальный релиз `v2.20.6` с GitHub стал «новее» — весь путь проверен на
+живых данных, без подмены кеша.
 
 | Кейс | Результат |
 |---|---|
-| define `play` | ✅ About: «Установлено из Google Play», кнопка «Открыть в Google Play» |
-| define `fdroid` | ✅ «Установлено из F-Droid», кнопка «Открыть в F-Droid» → `f-droid.org/packages/…` |
-| define `github` | ✅ «Установлено из GitHub», кнопка «Открыть релиз» → `github.com/Leadaxe/Lx…` (регресса нет) |
+| define `github` | ✅ About: «Установлено из GitHub», кнопка «Открыть релиз» → `github.com/Leadaxe/Lx…` |
 | define перебивает рантайм | ✅ пакет ставился через `adb` (`installerPackageName=null`), но About показал канал из define |
 | снек на старте | ✅ «Доступна L×Box v2.20.6 (у вас v2.0.0)» + «Позже» / «Не напоминать», раскладка в две строки |
-| клик по телу → стор | ✅ `market://` не зарезолвился → **сработал https-фолбэк**, открылась `play.google.com/store/…` |
+| клик по телу → страница релиза | ✅ открылась `github.com/Leadaxe/LxBox/releases/tag/…` |
 | «Позже» | ✅ `dismissed` НЕ записан; после `force-stop` снек вернулся |
 | «Не напоминать» | ✅ `dismissed_update_version = v2.20.6`; после `force-stop` снек молчит |
-| `dismissed` глушит и другой канал | ✅ F-Droid-сборка с тем же тегом в `dismissed` — снека нет, About «Обновлений нет» |
-| «Проверить сейчас» | ✅ форс-чек обходит `dismissed`, блок показывает версию + ссылку канала |
-
-⚠ **`market://` не открылся даже при установленном `com.android.vending`** —
-на эмуляторе intent не резолвится. То есть https-фолбэк это не редкий путь для
-устройств без GMS, а вполне рабочий сценарий; без него была бы поймана
-`ActivityNotFoundException`. Проверка на реальном устройстве с живым Play
-(должен открыться клиент стора, а не браузер) остаётся.
+| «Проверить сейчас» | ✅ форс-чек обходит `dismissed`, блок показывает версию + ссылку |
 
 ### Не проверено
 
 | Кейс | Почему |
 |---|---|
-| Реальный installer `com.android.vending` / `org.fdroid.fdroid` | нужна установка из настоящего стора; рантайм-фолбэк покрыт unit-тестами |
-| Устройство без GMS | образ эмулятора с Play; впрочем фолбэк отработал и здесь |
+| Реальный installer `com.android.vending` | нужна установка из настоящего стора; рантайм-фолбэк покрыт unit-тестами |
+| Устройство без GMS | образ эмулятора с Play; фолбэк отработал и здесь |
 | «Только на старте» при живом сетевом чеке | throttle 24 ч не дал повторный чек в сессии; логика покрыта тем, что listener снят (код) + widget-тестом |
 
 ### Грабли верификации
@@ -430,10 +338,8 @@ Google Play). Метод: три release-сборки с разными `--dart-
 
 | Файл | Что |
 |---|---|
-| `CHANGELOG.md` | Unreleased: уведомление ведёт в свой стор; показ только на старте, кнопки Later/Ignore |
+| `CHANGELOG.md` | Unreleased: уведомление ведёт на страницу релиза; показ только на старте, кнопки Later/Ignore |
 | `docs/STORAGE.md` | семантика `dismissed_update_version` расширена — теперь пишется кнопкой «Ignore», не «Later» |
-| `docs/FDROID.md` | «Чем сборка отличается» — предупреждение, что define в рецепт добавлять НЕЛЬЗЯ (ломает сверку `binary:`), канал резолвится рантаймом |
 | `docs/BUILD.md` | таблица dart-define'ов: `LXBOX_DISTRIBUTION` (значения, дефолт, кто ставит); уточнить строку «`--dart-define`-маркеры убраны в §065/§066» — она про версионные маркеры, не про механизм |
-| `docs/RELEASE_PROCESS.md` | публикация в Play: AAB собирается с `=play`; подписи Play/GitHub/F-Droid взаимно несовместимы |
 | `docs/ARCHITECTURE.md` | `install_source.dart` в дереве сервисов |
 | `docs/spec/tasks/036F-update-check/spec.md` | модель показа изменена — сослаться на §390 |

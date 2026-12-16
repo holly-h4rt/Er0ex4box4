@@ -39,9 +39,7 @@ the only automatic commit allowed in `main` besides the release merge commits.
 A release candidate (`vX.Y.Z-rc.N`, §436) does not reach stable users. The
 GitHub release is marked pre-release, so it never becomes Latest and
 `/releases/latest`, which UpdateChecker polls, keeps returning the previous
-stable. `docs/latest.json` is not updated. In Google Play the candidate goes to
-Open testing (track `beta`, §619), not to production: it passes Google's review
-and is then offered only to those who joined the open test. The APKs are on the
+stable. `docs/latest.json` is not updated. The APKs are on the
 release page for testers. A hotfix `vX.Y.Z-hotfixN` is a
 full release.
 

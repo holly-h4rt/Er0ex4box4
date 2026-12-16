@@ -1,12 +1,12 @@
 [English](FEATURE.md) · [Русский](FEATURE.ru.md)
 
-# Build, CI and release — versioning, GitHub Releases, F-Droid and Google Play
+# Build, CI and release — versioning, GitHub Releases
 
-LxBox is built by one GitHub Actions workflow and ships each version to GitHub Releases, F-Droid and
-Google Play under three incompatible signatures. This page covers the build toolchain, the checks that run
-before a merge, how the version and build code are derived from the git tag, and the release ritual. It is a
-separate feature because mistakes here are invisible to tests: the version "jitters" in the branch, the build
-code overtakes the release, a store receives a candidate — and the one who finds out is a user whose update
+LxBox is built by one GitHub Actions workflow and ships each version to GitHub Releases.
+This page covers the build toolchain, the checks that run before a merge, how the version
+and build code are derived from the git tag, and the release ritual. It is a separate
+feature because mistakes here are invisible to tests: the version "jitters" in the branch,
+the build code overtakes the release — and the one who finds out is a user whose update
 will not install.
 
 | Field | Value |
@@ -22,16 +22,14 @@ will not install.
 
 1. **The tag is the only source of the version.** The version and the build code
    are computed from the git tag at build time; the code is never raised by hand.
-2. **One build-code formula** — only in `scripts/version-code.sh`; CI, the local
-   build and the F-Droid recipe call it rather than repeat it. Diverging codes
-   break installing one build over another in both directions.
+2. **One build-code formula** — only in `scripts/version-code.sh`; CI and the local
+   build call it rather than repeat it. Diverging codes break installing one build
+   over another in both directions.
 3. **Green CI is the only test gate.** The full test suite is not run locally;
    the verdict is taken by `head_sha` through the API, not from "the latest run".
 4. **A candidate never reaches stable users.** `-rc.N` is a GitHub pre-release for
-   testers and an Open testing release in Play: not Latest, not in
-   `docs/latest.json`, not on the Play production track, not in F-Droid.
-5. **The build is byte-reproducible**, otherwise F-Droid will not publish the
-   release under our signature.
+   testers: not Latest, not in `docs/latest.json`.
+5. **The build is byte-reproducible**.
 
 ## Registry: CI
 
@@ -39,8 +37,8 @@ One workflow `CI`; concurrent runs on the same branch cancel each other.
 
 | Event | What runs |
 |---------|-----------------|
-| push of a `vX.Y.Z` / `vX.Y.Z-hotfixN` tag | `meta` → `checks` → `android` → `release` + `google-play` + `publish-manifest` |
-| push of a `vX.Y.Z-rc.N` tag | the same, but `release` is a pre-release, `google-play` uploads to Open testing (`PLAY_RC_TRACK`, default `beta`); `publish-manifest` is skipped |
+| push of a `vX.Y.Z` / `vX.Y.Z-hotfixN` tag | `meta` → `checks` → `android` → `release` + `publish-manifest` |
+| push of a `vX.Y.Z-rc.N` tag | the same, but `release` is a pre-release; `publish-manifest` is skipped |
 | push to `develop` / `main`, PR into them | `checks` + `PublicSubsCorpus` |
 | `workflow_dispatch`, `run_mode=checks` | `checks` (with `test_path` / `test_name` — a pinpoint run without analyze) |
 | `workflow_dispatch`, `run_mode=build` | + `android`: APKs in artifacts, version `X.Y.Z-dev.N` from the last tag |
@@ -51,9 +49,8 @@ One workflow `CI`; concurrent runs on the same branch cancel each other.
 | `meta` | version from the tag; pre-release flag by the `-rc.N` suffix | there are no suffixes besides `rc.N`/`hotfixN` — the formula fails on an unknown one |
 | `checks` | `flutter analyze` of the whole project; the guard "pubspec in develop is a placeholder"; L10n checkers (template, UI, hardcoded literals, Kotlin); RU/EN docs parity; fastlane changelog ≤ 500 characters; contract lock check; `flutter test` | a red `checks` is fixed at once in its own commit |
 | `PublicSubsCorpus` | parsing of the public subscriptions corpus (no core, no network), report as an artifact | `continue-on-error`: the reference is updated by a human |
-| `android` | core fetch by the pin; version and base code into pubspec; signing from secrets; **four APKs** in separate runs (universal, `armeabi-v7a`, `arm64-v8a`, `x86_64`) with the core's native libraries narrowed; AAB | `--split-per-abi` is not used; `LXBOX_DISTRIBUTION=play` — **only** on the AAB |
-| `release` | GitHub Release: `LxBox-vX.Y.Z-{arm64-v8a,armeabi-v7a,x86_64,universal}.apk`, body — `RELEASE_NOTES.md` | does not depend on `google-play` |
-| `google-play` | AAB to the Play Console; "what's new" — from the fastlane changelogs (`en-US`, `ru` → `ru-RU`) | without the `PLAY_SERVICE_ACCOUNT_JSON` secret — a warning and a skip; track `PLAY_TRACK` (default `production`), status `PLAY_RELEASE_STATUS` (default `draft` — a human presses Publish); a candidate — `PLAY_RC_TRACK` (default `beta`) and `PLAY_RC_RELEASE_STATUS` (default `completed`) |
+| `android` | core fetch by the pin; version and base code into pubspec; signing from secrets; **four APKs** in separate runs (universal, `armeabi-v7a`, `arm64-v8a`, `x86_64`) with the core's native libraries narrowed; AAB | `--split-per-abi` is not used |
+| `release` | GitHub Release: `LxBox-vX.Y.Z-{arm64-v8a,armeabi-v7a,x86_64,universal}.apk`, body — `RELEASE_NOTES.md` | |
 | `publish-manifest` | rewrites `docs/latest.json` in `main` with a `[skip ci]` bot commit | the only automatic commit in `main` |
 
 ## Registry: version and build code
@@ -79,17 +76,10 @@ PRE: 01–49 = -rc.N · 50 = release · 51–98 = -hotfixN      ABI: 0 universal
 | Channel | How it gets there | Signature | Who updates |
 |-------|--------------|---------|---------------|
 | GitHub Releases | the `release` job on a tag | our key (the `ANDROID_*` secrets; without them — the runner's temporary key, which does not install over) | the user, from the app's notice |
-| F-Droid | the catalogue sees the tag itself (`UpdateCheckMode: Tags ^v\d+\.\d+\.\d+(-hotfix\d+)?$`), builds from source at the tag's commit, including the fork core and `libcronet`, compares byte for byte with the APK from GitHub | **ours** (reproducible build, `Binaries` + `AllowedAPKSigningKeys` — irreversible) | the F-Droid client |
-| Google Play | the `google-play` job, AAB signed with the upload key | Google's key (Play App Signing) | Play |
 
-- An APK from one channel **will not install** over another; the app knows its
-  channel and points the update notice at its own store (§390).
-- The build code in the F-Droid recipe: `UpdateCheckData` reads the ABI=0 code
-  from pubspec, `VercodeOperation` adds `+1`, `+2`, `+4` per block. The recipe
-  reads toolchain versions from the sources (`flutter.version`, the core's
-  `go.version`, `libbox.version`).
+- The app knows its channel and points the update notice at GitHub Releases (§390).
 - Fastlane (descriptions, screenshots, changelogs) is read **from the tag's
-  commit**: a changelog added after the tag never reaches the catalogue.
+  commit**: a changelog added after the tag never reaches the release.
 - Reproducibility rests on a fixed build path, build-id disabled on native
   libraries and dependency metadata switched off in the APK.
 - `docs/latest.json` is the update-check fallback when the GitHub API has hit

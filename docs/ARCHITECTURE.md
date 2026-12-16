@@ -1016,7 +1016,7 @@ l10n/                        # the §279/§285 localization subsystem (see the L
   template_overlay.dart      #   TemplateOverlay.apply/extract — the pre-parse overlay of the template
   app_language_reconcile.dart#   the three-way reconciliation between LocaleManager and storage (Android 13+)
 project_links.dart           # §362 — the single source of the project's links plus the @placeholders
-install_source.dart          # §390 — the install channel (github/play): a dart-define, otherwise
+install_source.dart          # §390 — the install channel (github): a dart-define, otherwise
                              #   by installingPackageName. It decides the updateUrl (where to send the user for an update)
 nudges/                      # the §105/§356/§357 nudges feed plus the active-time counter
   nudge_service.dart         #   the feed's models (i18n/since_version/mark_read) plus selection/markRead/snooze

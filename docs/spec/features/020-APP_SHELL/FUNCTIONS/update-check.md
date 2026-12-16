@@ -36,8 +36,7 @@ generic client name without the exact version.
 
 ## Inputs / Outputs
 
-**Inputs:** consent; the app version; the install channel (GitHub, Google Play,
-F-Droid; an unknown installer — GitHub); the sources' responses.
+**Inputs:** consent; the app version; the install channel (GitHub; an unknown installer — GitHub); the sources' responses.
 **Outputs:** the "vX available" popup on home; the block in About (the known
 new version, the release date or "(cached info)", the "View release" / "Open
 in <store>" button); the result line under "Check now"; the
@@ -67,8 +66,7 @@ in <store>" button); the result line under "Check now"; the
   | Later | hide; remind on the next launch |
   | Ignore | do not remind about this version; a newer one will be shown again |
 
-- Address by channel: GitHub — this version's release page; Google Play — the
-  store listing with a web fallback address; F-Droid — the package page.
+- Address by channel: GitHub — this version's release page.
 - On a narrow screen (up to 320 dp) the popup buttons move below the text
   instead of being cut off.
 - An ignored version is still visible in About.

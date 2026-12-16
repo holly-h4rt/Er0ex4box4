@@ -46,9 +46,6 @@ class ProjectLinks {
   static String releaseTag(String tag) =>
       'https://github.com/Leadaxe/LxBox/releases/tag/$tag';
 
-  static const playPage = 'market://details?id=com.leadaxe.lxbox';
-  static const playPageWeb = 'https://play.google.com/store/apps/details?id=com.leadaxe.lxbox';
-
   /// Плейсхолдеры remote-контента. Значения резолвятся В МОМЕНТ показа:
   /// `@guideLink` зависит от текущей локали, `@appVersion` — от версии APK.
   static Map<String, String> placeholders() => {

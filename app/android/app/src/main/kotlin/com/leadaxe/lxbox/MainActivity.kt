@@ -173,10 +173,8 @@ class MainActivity : FlutterActivity() {
                     "openUrl" -> {
                         val url = call.argument<String>("url")
                         if (url != null) {
-                            // §390 — `fallbackUrl` для custom-scheme ссылок:
-                            // `market://` не резолвится на устройствах без
-                            // Play (а это ровно наша аудитория) и роняет
-                            // startActivity. Тогда открываем https-форму.
+                            // §390 — `fallbackUrl` для custom-scheme ссылок,
+// если основной URL не обработался.
                             val fallback = call.argument<String>("fallbackUrl")
                             if (openUrlOrFallback(url, fallback)) {
                                 result.success(null)
@@ -652,10 +650,7 @@ class MainActivity : FlutterActivity() {
     private fun isStubHandler(pkg: String?): Boolean =
         pkg != null && pkg.contains("frameworkpackagestubs")
 
-    /// §390 — package name того, кто установил приложение
-    /// (`com.android.vending` для Play,
-    /// null/менеджер файлов/`com.android.shell` для sideload'а).
-    ///
+    /// §390 — package name того, кто установил приложение.
     /// Возвращаем СЫРОЕ значение: маппинг в канал живёт на Dart-стороне одним
     /// местом и покрыт unit-тестами без device.
     ///
@@ -687,8 +682,7 @@ class MainActivity : FlutterActivity() {
     }
 
     /// §390 — открывает [url], при отсутствии обработчика пробует
-    /// [fallbackUrl]. Нужно для `market://`: на устройствах без Play intent не
-    /// резолвится и `startActivity` бросает ActivityNotFoundException.
+    /// [fallbackUrl].
     ///
     /// Возвращает false, если не открылось ничем — Dart-сторона тогда
     /// копирует ссылку в буфер (существующий фолбэк `UrlLauncher.open`).
