@@ -13,9 +13,7 @@ class UrlLauncher {
   /// Returns true if opened, false if copied to clipboard as fallback.
   ///
   /// §390 — [fallbackUrl] пробуется native-стороной, если основной URL некому
-  /// обработать. Нужно для custom-scheme ссылок (`market://` без Play), где
-  /// прежний код ронял `startActivity`. Клипборд-фолбэк ниже ловит уже случай
-  /// «не открылось ничем».
+  /// обработать. Клипборд-фолбэк ниже ловит случай «не открылось ничем».
   static Future<bool> open(String url, {String? fallbackUrl}) async {
     try {
       await _channel.invokeMethod('openUrl', {

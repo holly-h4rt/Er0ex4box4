@@ -5,7 +5,7 @@
 #   - main    — только релизные коммиты (merge из develop + тег vX.Y.Z)
 # См. docs/RELEASE_PROCESS.md для полного протокола.
 #
-# 1) Tag push (v*):            checks → build → GitHub Release + Google Play (§436) → publish-manifest
+# 1) Tag push (v*):            checks → build → GitHub Release → publish-manifest
 # 2) push develop / main:      checks only
 # 3) PR → develop / main:      checks only
 # 4) workflow_dispatch:        checks | build | release (ручной)
@@ -94,8 +94,7 @@ jobs:
             # релизному тегу: `X.Y.Z-dev.<коммитов с тега>` (та же схема, что в
             # scripts/build-local-apk.sh, §186). Раньше здесь был `dev-<sha>`,
             # который не semver — шаг инъекции откатывался на `0.0.0`, и сборка
-            # уезжала как `0.0.0-dev-<sha>` с versionCode 500. В Play такой
-            # выпуск не опознать, а код 500 занимается в аккаунте навсегда.
+            # уезжала как `0.0.0-dev-<sha>` с versionCode 500.
             #
             # versionCode считается от версии ТЕГА (суффикс -dev.N формула
             # срезает), поэтому dev-сборка получает ровно код своего релиза и не
@@ -122,8 +121,7 @@ jobs:
           # §436 — релиз-кандидат (vX.Y.Z-rc.N) до пользователей stable не
           # доходит: GitHub-релиз помечается pre-release (/releases/latest, куда
           # ходит UpdateChecker, его не видит), docs/latest.json не обновляется.
-          # §619 — в Google Play rc уходит, но в открытое тестирование (трек
-          # beta), не в production: выбор трека — шаг target job google-play.
+          # §619 — rc уходит в открытое тестирование (трек beta), не в production.
           # Hotfix (vX.Y.Z-hotfixN) — полноценный релиз, флаг false.
           # Других суффиксов не бывает: version-code.sh падает на неизвестном.
           if [[ "$VERSION" == *-rc.* ]]; then
@@ -232,9 +230,9 @@ jobs:
         working-directory: app
         run: dart run tool/arch/boundary_check.dart --strict
 
-      # §436 — описание выпуска для Google Play берётся из тех же
+      # §436 — описание выпуска берётся из тех же
       # fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt.
-      # Play режет описание на 500 символах и отвергает
+      # Описание режется на 500 символах и отвергает
       # загрузку целиком. Ловим на push, а не на теге: тег неподвижен, чинить
       # файл после него уже некуда. Считаем символы, не байты (кириллица).
       - name: Fastlane changelogs ≤ 500 chars
@@ -247,7 +245,7 @@ jobs:
           for F in fastlane/metadata/android/*/changelogs/*.txt; do
             N=$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read().rstrip("\n")))' "$F")
             if [ "$N" -gt 500 ]; then
-              echo "::error file=$F::$N символов, лимит описания выпуска в Google Play — 500."
+              echo "::error file=$F::$N символов, лимит описания выпуска — 500."
               FAIL=1
             fi
           done
@@ -504,7 +502,7 @@ jobs:
             echo "::group::Build $VARIANT (versionCode=$CODE)"
             # §390 — БЕЗ `--dart-define=LXBOX_DISTRIBUTION`, намеренно.
             # Любой define попадает в скомпилированный Dart.
-            # Define остаётся только у AAB — Play раздаёт свой артефакт.
+            # Define остаётся только у AAB.
             if [ -n "$ABI_FILTER" ]; then
               LXBOX_ABI_FILTER="$ABI_FILTER" \
                 flutter build apk --release \

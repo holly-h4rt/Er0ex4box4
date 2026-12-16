@@ -44,9 +44,9 @@ The script [`scripts/build-local-apk.sh`](../scripts/build-local-apk.sh) is the 
 
 | Flag | Values | Who sets it | Why |
 |---|---|---|---|
-| `LXBOX_DISTRIBUTION` | `github` \| `play` | **not set in CI** (APKs detect channel at runtime) | §390 — the install channel: where to send the user for a new version. Each channel has its own signature; a GitHub APK will not install over a Play build. Unset → runtime fallback via `installingPackageName`, defaulting to `github` |
+| `LXBOX_DISTRIBUTION` | `github` | **not set in CI** (APKs detect channel at runtime) | §390 — the install channel: where to send the user for a new version. Unset → runtime fallback via `installingPackageName`, defaulting to `github` |
 
-⚠ **The flag is NOT set for APKs** — neither in CI nor for Play builds.
+⚠ **The flag is NOT set for APKs** — neither in CI.
 Any `--dart-define` ends up in the compiled Dart. For APKs
 the channel is determined at runtime from the installer.
 
@@ -70,7 +70,7 @@ JSON field (§624). Bumping sora-editor = re-check a release APK on a device.
 Parallel agents often work in a separate `git worktree`. A fresh worktree has no
 gitignored artifacts from the main checkout: `app/android/app/libs/` (libbox AAR),
 release signing (`app/android/key.properties`, `upload-keystore.jks`),
-`app/android/local.properties`, the Play publisher `.keys/` directory, and the
+`app/android/local.properties`, the publisher `.keys/` directory, and the
 vendored contract copy `app/contract/`. Without them, a local release build may
 sign with the debug key (`INSTALL_FAILED_UPDATE_INCOMPATIBLE` on `adb install -r`),
 and corpus contract tests skip silently.

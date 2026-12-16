@@ -102,10 +102,9 @@ The feature protects three principles:
   tag", "an already ignored version is not shown", "tap on the body: go to the
   store, but WITHOUT persisting". **Mutation:** "Later" remembers the version.
 - **P16. The update link leads to where the app was installed from.** GitHub —
-  the release page, Google Play — the store listing, F-Droid — the package page.
-  **Witness:** widget tests "the github channel leads to the release page",
-  "f-droid leads to the package page"; install channel units ("Obtainium
-  installs the APK from GitHub → github"). **Mutation:** all channels → GitHub.
+  the release page. **Witness:** widget tests "the github channel leads to the
+  release page"; install channel units ("Obtainium installs the APK from
+  GitHub → github").
 - **P17. Version comparison is strict; garbage does not wake it.** **Witness:**
   units "equal returns false", "malformed input returns false (no
   false-positive notify)". **Mutation:** string comparison.

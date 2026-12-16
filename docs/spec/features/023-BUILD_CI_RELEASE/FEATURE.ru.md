@@ -1,11 +1,11 @@
 [English](FEATURE.md) · [Русский](FEATURE.ru.md)
 
-# Сборка, CI и релиз — версии, GitHub Releases, F-Droid и Google Play
+# Сборка, CI и релиз — версии, GitHub Releases
 
-LxBox собирается одним workflow GitHub Actions и выпускает каждую версию в GitHub Releases, F-Droid и
-Google Play с тремя несовместимыми подписями. Здесь описаны инструментарий сборки, проверки до слияния,
-вывод версии и кода сборки из git-тега и ритуал релиза. Это отдельная фича, потому что ошибки здесь не видны
-тестами: версия «дрожит» в ветке, код сборки обгоняет релиз, магазин получает кандидата — и узнаёт об этом
+LxBox собирается одним workflow GitHub Actions и выпускает каждую версию в GitHub Releases.
+Здесь описаны инструментарий сборки, проверки до слияния, вывод версии и кода сборки
+из git-тега и ритуал релиза. Это отдельная фича, потому что ошибки здесь не видны
+тестами: версия «дрожит» в ветке, код сборки обгоняет релиз — и узнаёт об этом
 пользователь, у которого не встаёт обновление.
 
 | Поле | Значение |
@@ -21,16 +21,14 @@ Google Play с тремя несовместимыми подписями. Зд�
 
 1. **Тег — единственный источник версии.** Версия и код сборки вычисляются из
    git-тега при сборке; руками код не поднимается никогда.
-2. **Одна формула кода сборки** — только в `scripts/version-code.sh`; CI,
-   локальная сборка и рецепт F-Droid её вызывают, а не повторяют. Разошедшиеся
-   коды ломают установку поверх в обе стороны.
+2. **Одна формула кода сборки** — только в `scripts/version-code.sh`; CI и
+   локальная сборка её вызывают, а не повторяют. Разошедшиеся коды ломают
+   установку поверх в обе стороны.
 3. **Зелёный CI — единственный тестовый гейт.** Полный набор тестов локально не
    гоняется; вердикт берётся по `head_sha` через API, а не по «последнему прогону».
 4. **Кандидат до пользователей stable не доходит.** `-rc.N` — pre-release на
-   GitHub для тестеров и выпуск в открытом тестировании Play: не Latest, не в
-   `docs/latest.json`, не на рабочем треке Play, не в F-Droid.
-5. **Сборка воспроизводима побайтно**, иначе F-Droid не опубликует релиз под
-   нашей подписью.
+   GitHub для тестеров: не Latest, не в `docs/latest.json`.
+5. **Сборка воспроизводима побайтно**.
 
 ## Реестр: CI
 
@@ -38,8 +36,8 @@ Google Play с тремя несовместимыми подписями. Зд�
 
 | Событие | Что запускается |
 |---------|-----------------|
-| push тега `vX.Y.Z` / `vX.Y.Z-hotfixN` | `meta` → `checks` → `android` → `release` + `google-play` + `publish-manifest` |
-| push тега `vX.Y.Z-rc.N` | то же, но `release` — pre-release, `google-play` заливает в открытое тестирование (`PLAY_RC_TRACK`, по умолчанию `beta`); `publish-manifest` пропускается |
+| push тега `vX.Y.Z` / `vX.Y.Z-hotfixN` | `meta` → `checks` → `android` → `release` + `publish-manifest` |
+| push тега `vX.Y.Z-rc.N` | то же, но `release` — pre-release; `publish-manifest` пропускается |
 | push в `develop` / `main`, PR в них | `checks` + `PublicSubsCorpus` |
 | `workflow_dispatch`, `run_mode=checks` | `checks` (с `test_path` / `test_name` — точечный прогон без analyze) |
 | `workflow_dispatch`, `run_mode=build` | + `android`: APK в артефактах, версия `X.Y.Z-dev.N` от последнего тега |
@@ -50,9 +48,8 @@ Google Play с тремя несовместимыми подписями. Зд�
 | `meta` | версия из тега; флаг pre-release по суффиксу `-rc.N` | других суффиксов, кроме `rc.N`/`hotfixN`, нет — формула падает на неизвестном |
 | `checks` | `flutter analyze` всего проекта; страж «pubspec в develop — placeholder»; L10n-чекеры (шаблон, UI, захардкоженные литералы, Kotlin); паритет RU/EN доков; changelog fastlane ≤ 500 символов; сверка lock контракта; `flutter test` | красный `checks` — отдельный коммит-исправление сразу |
 | `PublicSubsCorpus` | разбор корпуса публичных подписок (без ядра и сети), отчёт артефактом | `continue-on-error`: эталон правит человек |
-| `android` | fetch ядра по пину; версия и базовый код в pubspec; подпись из секретов; **четыре APK** отдельными прогонами (universal, `armeabi-v7a`, `arm64-v8a`, `x86_64`) с сужением нативных библиотек ядра; AAB | `--split-per-abi` не используется; `LXBOX_DISTRIBUTION=play` — **только** у AAB |
-| `release` | GitHub Release: `LxBox-vX.Y.Z-{arm64-v8a,armeabi-v7a,x86_64,universal}.apk`, тело — `RELEASE_NOTES.md` | не зависит от `google-play` |
-| `google-play` | AAB в Play Console; «что нового» — из changelog'ов fastlane (`en-US`, `ru` → `ru-RU`) | без секрета `PLAY_SERVICE_ACCOUNT_JSON` — предупреждение и пропуск; трек `PLAY_TRACK` (по умолчанию `production`), статус `PLAY_RELEASE_STATUS` (по умолчанию `draft` — Publish жмёт человек); кандидат — `PLAY_RC_TRACK` (по умолчанию `beta`) и `PLAY_RC_RELEASE_STATUS` (по умолчанию `completed`) |
+| `android` | fetch ядра по пину; версия и базовый код в pubspec; подпись из секретов; **четыре APK** отдельными прогонами (universal, `armeabi-v7a`, `arm64-v8a`, `x86_64`) с сужением нативных библиотек ядра; AAB | `--split-per-abi` не используется |
+| `release` | GitHub Release: `LxBox-vX.Y.Z-{arm64-v8a,armeabi-v7a,x86_64,universal}.apk`, тело — `RELEASE_NOTES.md` | |
 | `publish-manifest` | переписывает `docs/latest.json` в `main` бот-коммитом `[skip ci]` | единственный автоматический коммит в `main` |
 
 ## Реестр: версия и код сборки
@@ -77,16 +74,10 @@ PRE: 01–49 = -rc.N · 50 = релиз · 51–98 = -hotfixN      ABI: 0 univer
 | Канал | Как попадает | Подпись | Кто обновляет |
 |-------|--------------|---------|---------------|
 | GitHub Releases | job `release` по тегу | наш ключ (секреты `ANDROID_*`; без них — временный ключ раннера, поверх не встаёт) | пользователь по уведомлению приложения |
-| F-Droid | каталог сам видит тег (`UpdateCheckMode: Tags ^v\d+\.\d+\.\d+(-hotfix\d+)?$`), собирает из исходников на коммите тега, включая ядро форка и `libcronet`, сравнивает побайтно с APK из GitHub | **наша** (воспроизводимая сборка, `Binaries` + `AllowedAPKSigningKeys` — необратимо) | клиент F-Droid |
-| Google Play | job `google-play`, AAB подписан upload-ключом | ключ Google (Play App Signing) | Play |
 
-- APK одного канала **не встаёт** поверх другого; приложение знает свой канал
-  и ведёт уведомление об обновлении в свой магазин (§390).
-- Код сборки в рецепте F-Droid: `UpdateCheckData` читает код ABI=0 из pubspec,
-  `VercodeOperation` добавляет `+1`, `+2`, `+4` по блокам. Версии тулчейна рецепт
-  читает из исходников (`flutter.version`, `go.version` ядра, `libbox.version`).
+- Приложение знает свой канал и ведёт уведомление об обновлении в GitHub Releases (§390).
 - Fastlane (описания, скриншоты, changelog'и) читается **с коммита тега**:
-  changelog, добавленный после тега, в каталог не попадёт.
+  changelog, добавленный после тега, в релиз не попадёт.
 - Воспроизводимость держится на фиксированном пути сборки, отключённом
   build-id у нативных библиотек и выключенных метаданных зависимостей в APK.
 - `docs/latest.json` — фоллбэк проверки обновлений, когда API GitHub исчерпал

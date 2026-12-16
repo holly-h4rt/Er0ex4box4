@@ -5,16 +5,13 @@ import 'app_log.dart';
 import '../vpn/platform_channels.dart';
 import 'project_links.dart';
 
-/// §390 — откуда установлено приложение. Один и тот же код и одна и та же
-/// версия уезжают в два канала (GitHub Releases, Google Play), и у
-/// каждого своя подпись: APK с GitHub не встанет поверх Play-сборки
-/// («signatures do not match»). Значит и
-/// «где взять новую версию» у каждого канала своё — отсюда [updateUrl].
+/// §390 — откуда установлено приложение. Единственный канал — GitHub Releases.
+/// APK с GitHub не встанет поверх стор-сборок («signatures do not match»).
 ///
 /// Резолв гибридный: build-time `--dart-define` первичен (в момент сборки мы
 /// точно знаем адресата артефакта), рантайм-детект по installer'у — фолбэк для
 /// локальных и dev-сборок, где define не задан.
-enum InstallSource { github, play }
+enum InstallSource { github }
 
 /// Резолвер канала. [init] зовётся один раз в `main()` перед `runApp` (паттерн
 /// [VersionInfo]) — после этого [current] синхронно доступен из любого места.
@@ -23,8 +20,7 @@ class InstallSourceResolver {
 
   static const _channel = MethodChannel(PlatformChannels.utils);
 
-  /// Значение из `--dart-define=LXBOX_DISTRIBUTION=play|github`.
-  /// Ставится в CI (play).
+  /// Значение из `--dart-define=LXBOX_DISTRIBUTION=github`.
   ///
   /// Это НЕ откат §065/§066: там убирались *версионные* маркеры — версия
   /// переехала в pubspec, у факта появился единственный источник истины.
@@ -34,8 +30,7 @@ class InstallSourceResolver {
   static InstallSource _current = InstallSource.github;
   static bool _initialized = false;
 
-  /// Канал установки. До [init] — дефолт `github` (самый безопасный: ошибочно
-  /// замолчать хуже, чем ошибочно показать GitHub-ссылку).
+  /// Канал установки. До [init] — дефолт `github`.
   static InstallSource get current => _current;
 
   /// Idempotent — повторный вызов no-op.
@@ -85,8 +80,6 @@ InstallSource? installSourceFromDefine(String raw) {
   switch (raw.trim().toLowerCase()) {
     case 'github':
       return InstallSource.github;
-    case 'play':
-      return InstallSource.play;
     default:
       return null;
   }
@@ -99,42 +92,21 @@ InstallSource? installSourceFromDefine(String raw) {
 /// для `null`: установка из файлового менеджера или `adb install` installer'а
 /// не проставляет.
 InstallSource installSourceFromInstaller(String? pkg) {
-  switch (pkg) {
-    case 'com.android.vending':
-      return InstallSource.play;
-    default:
-      return InstallSource.github;
-  }
+  return InstallSource.github;
 }
 
 extension InstallSourceX on InstallSource {
-  /// Человекочитаемое имя канала — About + дамп версии (§378). Не переводится:
-  /// это имена собственные.
-  String get label => switch (this) {
-        InstallSource.github => 'GitHub',
-        InstallSource.play => 'Google Play',
-      };
+  /// Человекочитаемое имя канала — About + дамп версии (§378).
+  String get label => 'GitHub';
 
-  /// Куда вести пользователя за новой версией. Один метод вместо булева флага
-  /// «показывать ли GitHub-ссылку»: вызывающему не нужно знать канал.
-  String updateUrl(String tag) => switch (this) {
-        InstallSource.github => ProjectLinks.releaseTag(tag),
-        InstallSource.play => ProjectLinks.playPage,
-      };
+  /// Куда вести пользователя за новой версией.
+  String updateUrl(String tag) => ProjectLinks.releaseTag(tag);
 
   /// Https-форма для каналов, где основной URL — custom scheme. `null` если
   /// фолбэк не нужен.
-  String? get updateUrlFallback => switch (this) {
-        InstallSource.play => ProjectLinks.playPageWeb,
-        _ => null,
-      };
+  String? get updateUrlFallback => null;
 
   /// §426 — страница канала БЕЗ привязки к релизу: About показывает оба
-  /// источники всегда, а не только когда чекер нашёл новую версию. У стора
-  /// это та же страница приложения, что и в [updateUrl]; у GitHub — «latest»
-  /// вместо конкретного тега.
-  String get pageUrl => switch (this) {
-        InstallSource.github => ProjectLinks.latestRelease,
-        InstallSource.play => ProjectLinks.playPageWeb,
-      };
+  /// источника всегда, а не только когда чекер нашёл новую версию.
+  String get pageUrl => ProjectLinks.latestRelease;
 }
