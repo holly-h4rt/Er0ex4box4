@@ -1016,7 +1016,7 @@ l10n/                        # the §279/§285 localization subsystem (see the L
   template_overlay.dart      #   TemplateOverlay.apply/extract — the pre-parse overlay of the template
   app_language_reconcile.dart#   the three-way reconciliation between LocaleManager and storage (Android 13+)
 project_links.dart           # §362 — the single source of the project's links plus the @placeholders
-install_source.dart          # §390 — the install channel (github/play/fdroid): a dart-define, otherwise
+install_source.dart          # §390 — the install channel (github/play): a dart-define, otherwise
                              #   by installingPackageName. It decides the updateUrl (where to send the user for an update)
 nudges/                      # the §105/§356/§357 nudges feed plus the active-time counter
   nudge_service.dart         #   the feed's models (i18n/since_version/mark_read) plus selection/markRead/snooze
@@ -1400,7 +1400,7 @@ app/assets/contract/registry/protocols/  # the body schema per protocol (vless, 
 
 `assets/contract/` is a **mirror** of the vendored copy `app/contract/`, laid down by
 `tool/sync_contract.sh`. The copy is committed too (its source of truth is still the launcher
-repo; without the copy CI skipped the corpus), and the registry has to reach the APK — CI and the F-Droid buildserver have no launcher
+repo; without the copy CI skipped the corpus), and the registry has to reach the APK — CI has no launcher
 checkout, and a missing asset directory fails `flutter build` outright. So the files the app
 reads are mirrored into `assets/contract/`, and `tool/check_contract_lock.dart` refuses a mirror that drifted from the
 copy. Flutter asset directories are not recursive, hence `registry/` and `registry/protocols/`

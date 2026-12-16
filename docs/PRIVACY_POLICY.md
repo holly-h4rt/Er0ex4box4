@@ -59,8 +59,8 @@ belong to GitHub and are covered by
 
 At first run the app shows a one-time question with the box **Share anonymous
 usage statistics**. In the versions from Google Play and GitHub the box is
-already ticked and **OK** turns statistics on; in the version from F-Droid the
-box is unticked and statistics stay off until you turn them on yourself.
+already ticked and **OK** turns statistics on. The box is unticked and
+statistics stay off until you turn them on yourself.
 Closing the question with Back leaves them off. Nothing below happens until
 statistics are on. You can turn them off any time with **Share usage
 statistics** in App Settings → General. To remove what was already sent, see
@@ -68,7 +68,7 @@ statistics** in App Settings → General. To remove what was already sent, see
 
 **What is sent.** At most once a day, one summary of the whole days since the
 last successful send (up to 30 days): the app version, the install channel
-(GitHub, Google Play, F-Droid, other), the Android version, the interface
+(GitHub, Google Play, other), the Android version, the interface
 language, the language and region set in the phone settings, the date the app was first installed (the day during the first month, then only the month), the days of the period on which
 the VPN was on, the average share of the day it was on and VPN starts per
 day, and the features and settings in use, the failures and how often things

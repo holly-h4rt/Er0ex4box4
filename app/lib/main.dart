@@ -105,7 +105,7 @@ void main() async {
     } catch (e) {
       AppLog.I.warning('Draft mapper sections not loaded: $e');
     }
-    // §390 — Канал установки (GitHub / Play / F-Droid). До runApp: от него
+    // §390 — Канал установки (GitHub / Play). До runApp: от него
     // зависит адрес «где взять новую версию», а снек об апдейте показывается
     // на первом кадре. Резолв дешёвый — dart-define, иначе один native-вызов.
     await InstallSourceResolver.init();

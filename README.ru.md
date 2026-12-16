@@ -24,7 +24,6 @@ L×Box — бесплатный VPN- и прокси-клиент для Android
 Вы сами решаете, насколько глубоко погружаться в настройки. Без рекламы, без телеметрии, без аккаунта L×Box. Интерфейс на русском и английском.
 
 <p align="center">
-  <a href="https://f-droid.org/ru/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on-ru.png" alt="Доступно на F-Droid" height="80"></a>
   <a href="https://github.com/Leadaxe/LxBox"><img src="docs/badges/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
 </p>
 
@@ -55,7 +54,7 @@ L×Box поставляет свой форк ядра — [sing-box-lx](https:/
 
 **Есть Cloudflare WARP?** Да — одно нажатие «Получить WARP» регистрирует учётную запись и создаёт ключи WireGuard или MASQUE на устройстве. Приватный ключ не покидает телефон. Ключи лицензии WARP+ поддерживаются.
 
-**Где скачать?** [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest), [F-Droid](https://f-droid.org/ru/packages/com.leadaxe.lxbox/).
+**Где скачать?** [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest).
 
 ---
 

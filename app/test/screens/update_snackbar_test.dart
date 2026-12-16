@@ -178,10 +178,11 @@ void main() {
     expect(call.arguments['fallbackUrl'], isNull);
   });
 
-  testWidgets('f-droid ведёт на страницу пакета', (tester) async {
-    InstallSourceResolver.setForTest(InstallSource.fdroid);
+  testWidgets('play ведёт на страницу пакета', (tester) async {
+    InstallSourceResolver.setForTest(InstallSource.play);
     await pumpSnack(tester);
     await tapBody(tester);
-    expect(lastOpenUrl()!.arguments['url'], ProjectLinks.fdroidPage);
+    expect(lastOpenUrl()!.arguments['url'], ProjectLinks.playPage);
+    expect(lastOpenUrl()!.arguments['fallbackUrl'], ProjectLinks.playPageWeb);
   });
 }

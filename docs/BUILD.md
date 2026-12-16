@@ -44,14 +44,11 @@ The script [`scripts/build-local-apk.sh`](../scripts/build-local-apk.sh) is the 
 
 | Flag | Values | Who sets it | Why |
 |---|---|---|---|
-| `LXBOX_DISTRIBUTION` | `github` \| `fdroid` | **not set in CI** (APKs detect channel at runtime) | §390 — the install channel: where to send the user for a new version. Each channel has its own signature; a GitHub APK will not install over a F-Droid build. Unset → runtime fallback via `installingPackageName`, defaulting to `github` |
+| `LXBOX_DISTRIBUTION` | `github` \| `play` | **not set in CI** (APKs detect channel at runtime) | §390 — the install channel: where to send the user for a new version. Each channel has its own signature; a GitHub APK will not install over a Play build. Unset → runtime fallback via `installingPackageName`, defaulting to `github` |
 
-⚠ **The flag is NOT set for APKs** — neither in CI nor in the F-Droid recipe.
-F-Droid compares the bytes of its own build against the APK from GitHub Releases
-(`binary:` in the recipe — reproducible builds, the signature stays ours), and any
-`--dart-define` ends up in the compiled Dart and breaks that comparison. For APKs
-the channel is determined at runtime from the installer. See
-[`FDROID.md`](FDROID.md).
+⚠ **The flag is NOT set for APKs** — neither in CI nor for Play builds.
+Any `--dart-define` ends up in the compiled Dart. For APKs
+the channel is determined at runtime from the installer.
 
 | Flag | Values | Who sets it | Why |
 |---|---|---|---|

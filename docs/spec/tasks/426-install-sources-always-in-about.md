@@ -25,7 +25,6 @@
 |---|---|---|
 | GitHub | `ProjectLinks.latestRelease` (`/releases/latest`, без тега) | — |
 | Google Play | `market://details?id=…` | `https://play.google.com/store/apps/details?id=…` (`updateUrlFallback`, §390) |
-| F-Droid | `https://f-droid.org/packages/…/` | — |
 
 - Текущий канал (`InstallSourceResolver.current`) помечен галочкой и подписью
   «Installed from here», но кликабелен так же — страница своего стора нужна и

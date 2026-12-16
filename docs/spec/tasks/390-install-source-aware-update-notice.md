@@ -148,7 +148,6 @@ GitHub-ссылка валидна. Он попадает в `github`, несм�
 |---|---|---|
 | GitHub | `ProjectLinks.releaseTag(tag)` — страница релиза | — |
 | Play | `market://details?id=com.leadaxe.lxbox` | `https://play.google.com/store/apps/details?id=com.leadaxe.lxbox` при `ActivityNotFoundException` |
-| F-Droid | `https://f-droid.org/packages/com.leadaxe.lxbox/` | — (обычный https) |
 
 ⚠ `market://` без установленного Play роняет `startActivity` — а устройства без
 GMS ровно наша аудитория. Нужен `try/catch` в `MainActivity.openUrl`.
@@ -164,7 +163,6 @@ GMS ровно наша аудитория. Нужен `try/catch` в `MainActiv
 | Минус | Детали |
 |---|---|
 | Зависимость от GMS | на устройствах без Google-сервисов не работает |
-| F-Droid не примет | проприетарный блоб, сборка из исходников обязательна |
 | Дублирует то, что есть | наш чек уже знает последнюю версию — код и версия во всех каналах одни |
 
 Известная цена отказа: релиз доезжает в Play через ревью, поэтому наш чек может
@@ -187,7 +185,7 @@ GMS ровно наша аудитория. Нужен `try/catch` в `MainActiv
 ### 1. `app/lib/services/install_source.dart` — новый
 
 ```dart
-enum InstallSource { github, play, fdroid }
+enum InstallSource { github, play }
 ```
 
 - `InstallSource.current` — резолвится один раз, кешируется в `late final`.
@@ -233,8 +231,7 @@ private fun installerPackageName(): String? = try {
 
 ### 4. `project_links.dart`
 
-`playPage` (`market://…`), `playPageWeb` (`https://play.google.com/…`),
-`fdroidPage` (`https://f-droid.org/packages/com.leadaxe.lxbox/`).
+`playPage` (`market://…`), `playPageWeb` (`https://play.google.com/…`).
 
 ### 5. `home_dialogs.dart` — `maybeShowUpdateSnackbar`
 
@@ -331,10 +328,9 @@ Releases. F-Droid собирает из тех же исходников и **с
 |---|---|
 | define `play` + installer `org.fdroid.fdroid` | `play` (define приоритетнее) |
 | define пуст + `com.android.vending` | `play` |
-| define пуст + `org.fdroid.fdroid` / `org.fdroid.basic` | `fdroid` |
 | define пуст + `null` / `com.android.shell` | `github` |
 | define мусорный (`=xyz`) | `github` + warning |
-| `updateUrl` в каждом канале | play → `market://…`, fdroid → `f-droid.org/…`, github → `releases/tag/…` |
+| `updateUrl` в каждом канале | play → `market://…`, github → `releases/tag/…` |
 
 Widget-тесты снека (`app/test/screens/update_snackbar_test.dart`):
 
@@ -345,7 +341,7 @@ Widget-тесты снека (`app/test/screens/update_snackbar_test.dart`):
 | тап «Later» | снек скрыт; `dismissed` **не** записан; `openUrl` не вызван |
 | тап «Ignore» | `dismissed_update_version == info.tag` |
 | `dismissed == tag` заранее | снек не показан (`onShown` не вызван) |
-| github / play / fdroid | каждый ведёт на свой адрес |
+| github / play | каждый ведёт на свой адрес |
 | ширина 320dp | обе кнопки на месте, исключений нет |
 
 ### Грабли widget-тестов (выяснено при реализации)
@@ -373,7 +369,7 @@ Widget-тесты снека (`app/test/screens/update_snackbar_test.dart`):
 3. **Later** — снек вернётся при следующем запуске. **Ignore** — не вернётся
    для этой версии; при следующем релизе вернётся.
 4. Клик по телу открывает нужный адрес по каналу и ведёт себя как «Later».
-5. Play-сборка: переход в Play; F-Droid: на `f-droid.org`; GitHub: на релиз.
+5. Play-сборка: переход в Play; GitHub: на релиз.
 6. Устройство **без GMS**: клик в Play-режиме не роняет приложение —
    открывается https-форма.
 7. Локальная сборка `build-local-apk.sh` — как `github`.

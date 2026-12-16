@@ -6,15 +6,15 @@ import '../vpn/platform_channels.dart';
 import 'project_links.dart';
 
 /// §390 — откуда установлено приложение. Один и тот же код и одна и та же
-/// версия уезжают в два канала (GitHub Releases, F-Droid), и у
-/// каждого своя подпись: APK с GitHub не встанет поверх F-Droid-сборки
+/// версия уезжают в два канала (GitHub Releases, Google Play), и у
+/// каждого своя подпись: APK с GitHub не встанет поверх Play-сборки
 /// («signatures do not match»). Значит и
 /// «где взять новую версию» у каждого канала своё — отсюда [updateUrl].
 ///
 /// Резолв гибридный: build-time `--dart-define` первичен (в момент сборки мы
 /// точно знаем адресата артефакта), рантайм-детект по installer'у — фолбэк для
 /// локальных и dev-сборок, где define не задан.
-enum InstallSource { github, fdroid }
+enum InstallSource { github, play }
 
 /// Резолвер канала. [init] зовётся один раз в `main()` перед `runApp` (паттерн
 /// [VersionInfo]) — после этого [current] синхронно доступен из любого места.
@@ -23,8 +23,8 @@ class InstallSourceResolver {
 
   static const _channel = MethodChannel(PlatformChannels.utils);
 
-  /// Значение из `--dart-define=LXBOX_DISTRIBUTION=fdroid|github`.
-  /// Ставится в рецепте fdroiddata (fdroid).
+  /// Значение из `--dart-define=LXBOX_DISTRIBUTION=play|github`.
+  /// Ставится в CI (play).
   ///
   /// Это НЕ откат §065/§066: там убирались *версионные* маркеры — версия
   /// переехала в pubspec, у факта появился единственный источник истины.
@@ -85,8 +85,8 @@ InstallSource? installSourceFromDefine(String raw) {
   switch (raw.trim().toLowerCase()) {
     case 'github':
       return InstallSource.github;
-    case 'fdroid':
-      return InstallSource.fdroid;
+    case 'play':
+      return InstallSource.play;
     default:
       return null;
   }
@@ -100,13 +100,8 @@ InstallSource? installSourceFromDefine(String raw) {
 /// не проставляет.
 InstallSource installSourceFromInstaller(String? pkg) {
   switch (pkg) {
-    // Клиенты каталога F-Droid — приложение подписано ключом F-Droid.
-    // ⚠ Obtainium (dev.imranr.obtainium) сюда НЕ входит: он ставит APK с
-    // GitHub, подпись наша, значит и обновление ему нужно с GitHub.
-    case 'org.fdroid.fdroid':
-    case 'org.fdroid.basic':
-    case 'com.looker.droidify':
-      return InstallSource.fdroid;
+    case 'com.android.vending':
+      return InstallSource.play;
     default:
       return InstallSource.github;
   }
@@ -117,26 +112,29 @@ extension InstallSourceX on InstallSource {
   /// это имена собственные.
   String get label => switch (this) {
         InstallSource.github => 'GitHub',
-        InstallSource.fdroid => 'F-Droid',
+        InstallSource.play => 'Google Play',
       };
 
   /// Куда вести пользователя за новой версией. Один метод вместо булева флага
   /// «показывать ли GitHub-ссылку»: вызывающему не нужно знать канал.
   String updateUrl(String tag) => switch (this) {
         InstallSource.github => ProjectLinks.releaseTag(tag),
-        InstallSource.fdroid => ProjectLinks.fdroidPage,
+        InstallSource.play => ProjectLinks.playPage,
       };
 
   /// Https-форма для каналов, где основной URL — custom scheme. `null` если
   /// фолбэк не нужен.
-  String? get updateUrlFallback => null;
+  String? get updateUrlFallback => switch (this) {
+        InstallSource.play => ProjectLinks.playPageWeb,
+        _ => null,
+      };
 
   /// §426 — страница канала БЕЗ привязки к релизу: About показывает оба
-  /// источника всегда, а не только когда чекер нашёл новую версию. У стора
+  /// источники всегда, а не только когда чекер нашёл новую версию. У стора
   /// это та же страница приложения, что и в [updateUrl]; у GitHub — «latest»
   /// вместо конкретного тега.
   String get pageUrl => switch (this) {
         InstallSource.github => ProjectLinks.latestRelease,
-        InstallSource.fdroid => ProjectLinks.fdroidPage,
+        InstallSource.play => ProjectLinks.playPageWeb,
       };
 }

@@ -6,13 +6,9 @@ import 'package:lxbox/services/project_links.dart';
 /// обновления. Чистые функции, без `MethodChannel` и без device.
 void main() {
   group('installSourceFromInstaller', () {
-    test('клиенты F-Droid', () {
-      expect(installSourceFromInstaller('org.fdroid.fdroid'),
-          InstallSource.fdroid);
-      expect(installSourceFromInstaller('org.fdroid.basic'),
-          InstallSource.fdroid);
-      expect(installSourceFromInstaller('com.looker.droidify'),
-          InstallSource.fdroid);
+    test('Google Play installer → play', () {
+      expect(installSourceFromInstaller('com.android.vending'),
+          InstallSource.play);
     });
 
     test('null (файловый менеджер / adb install) → github', () {
@@ -31,7 +27,7 @@ void main() {
           InstallSource.github);
     });
 
-    test('Obtainium ставит APK с GitHub → github, не fdroid', () {
+    test('Obtainium ставит APK с GitHub → github', () {
       // Ключевой кейс: «сторонний стор», но подпись наша и обновление
       // нужно именно с GitHub.
       expect(installSourceFromInstaller('dev.imranr.obtainium'),
@@ -42,11 +38,11 @@ void main() {
   group('installSourceFromDefine', () {
     test('валидные значения', () {
       expect(installSourceFromDefine('github'), InstallSource.github);
-      expect(installSourceFromDefine('fdroid'), InstallSource.fdroid);
+      expect(installSourceFromDefine('play'), InstallSource.play);
     });
 
     test('регистр и пробелы не важны', () {
-      expect(installSourceFromDefine('FDroid'), InstallSource.fdroid);
+      expect(installSourceFromDefine('Play'), InstallSource.play);
     });
 
     test('мусор → null (caller логирует и остаётся на дефолте)', () {
@@ -62,15 +58,15 @@ void main() {
       expect(InstallSource.github.updateUrlFallback, isNull);
     });
 
-    test('fdroid → страница приложения', () {
-      expect(InstallSource.fdroid.updateUrl('v2.18.0'), ProjectLinks.fdroidPage);
-      expect(InstallSource.fdroid.updateUrlFallback, isNull);
+    test('play → страница приложения', () {
+      expect(InstallSource.play.updateUrl('v2.18.0'), ProjectLinks.playPage);
+      expect(InstallSource.play.updateUrlFallback, ProjectLinks.playPageWeb);
     });
 
     test('тег подставляется только у github (у сторов — страница приложения)',
         () {
-      expect(InstallSource.fdroid.updateUrl('v2.18.0'),
-          InstallSource.fdroid.updateUrl('v9.9.9'));
+      expect(InstallSource.play.updateUrl('v2.18.0'),
+          InstallSource.play.updateUrl('v9.9.9'));
       expect(InstallSource.github.updateUrl('v2.18.0'),
           isNot(InstallSource.github.updateUrl('v9.9.9')));
     });
@@ -82,8 +78,8 @@ void main() {
       expect(InstallSource.github.pageUrl, isNot(contains('/tag/')));
     });
 
-    test('fdroid → страница приложения', () {
-      expect(InstallSource.fdroid.pageUrl, ProjectLinks.fdroidPage);
+    test('play → страница приложения', () {
+      expect(InstallSource.play.pageUrl, ProjectLinks.playPageWeb);
     });
   });
 }

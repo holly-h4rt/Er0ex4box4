@@ -64,8 +64,7 @@
     <!-- RECORD_AUDIO приезжал из манифеста плагина camera_android_camerax
          (зависимость `camera` ← flutter_zxing): он объявляет микрофон для
          записи видео со звуком. Мы только читаем кадры для QR — записи нет,
-         разрешение мёртвое. Убираем из итогового APK на этапе merge
-         (заметил рецензент F-Droid при тесте MR 44731). -->
+         разрешение мёртвое. Убираем из итогового APK на этапе merge. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
     <uses-feature
         android:name="android.hardware.camera"
