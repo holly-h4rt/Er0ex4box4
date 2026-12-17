@@ -136,17 +136,19 @@ Future<PickOutcome> pickFileSafely({
     );
   }
   try {
-    // allowMultiple deprecated в пользу pickFile(); один вход с параметром
-    // проще двух веток.
-    final picked = await FilePicker.pickFiles(
-      type: type,
-      allowedExtensions: allowedExtensions,
-      // ignore: deprecated_member_use
-      allowMultiple: allowMultiple,
-    );
-    if (picked.isEmpty) return const PickCancelled();
+    final picked = allowMultiple
+        ? await FilePicker.pickFiles(
+            type: type,
+            allowedExtensions: allowedExtensions,
+          )
+        : await FilePicker.pickFile(
+            type: type,
+            allowedExtensions: allowedExtensions,
+          );
     final files = <PickedFile>[];
-    for (final f in picked) {
+    if (picked == null) return const PickCancelled();
+    final items = picked is List ? picked : [picked];
+    for (final f in items) {
       files.add(PickedFile(name: f.name, bytes: await f.readAsBytes()));
     }
     return PickedFiles(files);

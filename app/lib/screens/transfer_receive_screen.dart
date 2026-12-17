@@ -361,13 +361,17 @@ class _QrMatrix {
   final List<bool> dark;
 
   static ({int side, List<bool> dark}) zxing(String text) {
+    // ignore: deprecated_member_use
     final r = zx.encodeBarcode(
       contents: text,
+      // ignore: deprecated_member_use
       params: EncodeParams(
+        // ignore: deprecated_member_use
         format: Format.qrCode,
         width: 1,
         height: 1,
         margin: 0,
+        // ignore: deprecated_member_use
         eccLevel: EccLevel.medium,
       ),
     );

@@ -101,6 +101,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
   /// неоткуда узнать, смотрит сканер или завис.
   int _attempts = 0;
 
+// ignore: deprecated_member_use
   void _onScan(Code code) {
     if (_handled) return;
     final value = code.text?.trim();
@@ -109,6 +110,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
     _finish(ScannedCode(value));
   }
 
+  // ignore: deprecated_member_use
   void _onScanFailure(Code code) {
     if (_handled || !mounted) return;
     setState(() => _attempts++);
@@ -134,12 +136,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
+          // ignore: deprecated_member_use
           ReaderWidget(
             onScan: _onScan,
             onScanFailure: _onScanFailure,
             onControllerCreated: _onControllerCreated,
             // Сужаем до QR: не ловим случайные EAN/штрихкоды с окружающих
             // предметов.
+            // ignore: deprecated_member_use
             codeFormat: Format.qrCode,
             // Из встроенных кнопок оставляем только фонарик: галерея — нецель
             // §375 (распознавание из файла), вторая камера для сканирования

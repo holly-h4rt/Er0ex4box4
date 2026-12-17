@@ -342,7 +342,6 @@ class _SourcesCard extends StatelessWidget {
 
   static IconData _icon(InstallSource source) => switch (source) {
         InstallSource.github => Icons.download_outlined,
-        InstallSource.play => Icons.storefront_outlined,
       };
 
   @override
