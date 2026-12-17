@@ -136,13 +136,10 @@ Future<PickOutcome> pickFileSafely({
     );
   }
   try {
-    // allowMultiple deprecated в пользу pickFile(); один вход с параметром
-    // проще двух веток.
     final picked = await FilePicker.pickFiles(
       type: type,
       allowedExtensions: allowedExtensions,
-      // ignore: deprecated_member_use
-      allowMultiple: allowMultiple,
+      withMultiPick: allowMultiple,
     );
     if (picked.isEmpty) return const PickCancelled();
     final files = <PickedFile>[];
